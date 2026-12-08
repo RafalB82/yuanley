@@ -92,14 +92,18 @@ Offsety (z DTS bliźniaczego urządzenia w OpenWrt, do potwierdzenia na naszym
 egzemplarzu przez `cat /proc/mtd`):
 
 ```text
-0x000000 LOADER     0xe0000
-0x0e0000 BDINFO     0x10000
-0x0f0000 SYSINFO    0x10000
-0x100000 JFFS2 CFG  0x100000
-0x200000 JFFS2 LOG  0x100000
-0x300000 RUNTIME    0xc00000   (firmware; obraz .bix tu trafia)
-0xf00000 OEMINFO    0x100000   (występuje u bliźniaków; u nas do sprawdzenia)
+0x000000 LOADER     0xe0000    (= u-boot)
+0x0e0000 BDINFO     0x10000    (= u-boot-env)
+0x0f0000 SYSINFO    0x10000    (= u-boot-env2)
+0x100000 JFFS2 CFG  0x100000   (= jffs)
+0x200000 JFFS2 LOG  0x100000   (= jffs2)
+0x300000 RUNTIME    0xd00000   (firmware; obraz .bix tu trafia)  ← wariant Vimin
 ```
+
+Uwaga: wariant Horaco/Sodola ma `RUNTIME` tylko 12 MiB (`0xc00000`) plus osobną
+`OEMINFO` 1 MiB pod `0xf00000`. Nasze jądro wymienia **6** partycji i **nie
+zawiera** `OEMINFO`, więc pasuje do wariantu Vimin/Sirivision (13 MiB firmware,
+`IMAGE_SIZE 13312k`), nie Horaco.
 
 ## 5. Model ID i tabela płytek
 

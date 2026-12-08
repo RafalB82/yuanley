@@ -189,3 +189,37 @@ partycji nazwami odpowiada Horaco/Sodola.
    identyfikatory).
 4. Najpierw **RAM-boot initramfs**, potem `sysupgrade`.
 5. Nie używać `-F` (wymuszenie niezgodnego obrazu).
+
+## 10. Który „bliźniak" to nasz egzemplarz? (wnioskowanie)
+
+Obserwacja użytkownika: **Vimin VM-S100-0800MS wygląda z zewnątrz identycznie
+jak YuanLey YS100-0008MS** — ten sam układ frontu, portów i diod LED. To
+typowy rebranding tej samej płyty OEM.
+
+Dowody z naszego firmware zestawione z DTS OpenWrt:
+
+| Cecha | Nasz YuanLey | Vimin VM-S100-0800MS | Horaco/Sodola |
+|---|---|---|---|
+| SoC | RTL9303 | RTL9303 | RTL9303 |
+| RAM | 512 MiB (`mem=512M`) | 512 MiB (2×256) | 128 MiB |
+| Magic obrazu jądra | `0x93000000` | `0x93000000` | `0x83800000` |
+| Liczba partycji MTD | **6** | **6** | 7 |
+| `OEMINFO` | **brak** | **brak** | jest |
+| Partycja firmware | ? | `0xd00000` (13 MiB) | `0xc00000` (12 MiB) |
+| Obudowa/układ portów | identyczny (wizualnie) | identyczny (wizualnie) | inna |
+
+Wniosek: nasz egzemplarz jest **najbliższy Vimin VM-S100-0800MS** (a przez to
+Sirivision SR-ST3808F), czyli wariantowi już wspieranemu w OpenWrt (25.12.1).
+Najprawdopodobniejszy układ flasha to 16 MiB z partycją firmware 13 MiB pod
+`0x300000`.
+
+To silne wskazanie, ale **nie dowód** — przed wgraniem czegokolwiek należy
+potwierdzić na żywym urządzeniu:
+
+```text
+cat /proc/mtd      # rzeczywiste offsety/rozmiary
+printenv           # (U-Boot) ethaddr, bootcmd, mtdparts
+```
+
+Najbezpieczniejsza ścieżka: RAM-boot obrazu initramfs dla Vimin/Sirivision,
+sprawdzić porty/LED/MAC, dopiero potem trwały zapis (`sysupgrade`).
