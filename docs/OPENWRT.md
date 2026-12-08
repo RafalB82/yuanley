@@ -118,3 +118,74 @@ uruchomieniu OpenWrt. Backup jest obowiązkowy.
 | Konsola | `ttyS0,115200` | `serial0:115200n8` | ✔ |
 | Adres ładowania | `0x80000000` | `0x80100000` | ✗ (różny) |
 | Nazwy partycji | LOADER/BDINFO/… | u-boot/jffs/firmware | ✗ (do weryfikacji) |
+
+## 9. Repo Sodola SL-SWTGW3C8F (Necrosiak) — informacje uzupełniające
+
+<https://github.com/Necrosiak/openwrt-sodola-sl-swtgw3c8f>
+(klon lokalny: `/tmp/opencode/sodola`, 1,2 MB)
+
+To społecznościowy build OpenWrt (nie oficjalny) dla **Sodola SL-SWTGW3C8F**:
+RTL9303, 8× SFP+, **128 MiB RAM**, **16 MiB SPI flash**. Zawiera własny profil
+płytki, motyw LuCI i poprawki sterowników SFP.
+
+### Profil (patches/sodola.patch)
+```make
+define Device/sodola_sl-swtgw3c8f
+  SOC := rtl9303
+  UIMAGE_MAGIC := 0x83800000      # uwaga: inne niż nasze 0x93000000
+  DEVICE_PACKAGES := rtl826x-firmware
+  IMAGE_SIZE := 12288k
+  $(Device/kernel-lzma)
+```
+DTS Sodoli dołącza `rtl9303_horaco_zx-swtgw2c8f.dtsi` (Horaco ZX-SWTGW2C8F,
+który jest też w OpenWrt main).
+
+### ★ Najważniejsze: układ partycji zgodny z naszym firmware producenta
+
+`rtl9303_horaco_zx-swtgw2c8f.dtsi` definiuje partycje:
+
+| Offset | Rozmiar | Etykieta OpenWrt | Etykieta producenta |
+|---|---|---|---|
+| `0x000000` | `0xe0000` | `loader` | **LOADER** |
+| `0x0e0000` | `0x10000` | `bdinfo` | **BDINFO** |
+| `0x0f0000` | `0x10000` | `sysinfo` | **SYSINFO** |
+| `0x100000` | `0x100000` | `jffs2-cfg` | **JFFS2 CFG** |
+| `0x200000` | `0x100000` | `jffs2-log` | **JFFS2 LOG** |
+| `0x300000` | `0xc00000` | `firmware` (stock: **runtime**) | **RUNTIME** |
+| `0xf00000` | `0x100000` | `oeminfo` | OEMINFO |
+
+Nasze jądro MSDK zawiera dokładnie napisy
+`LOADER, BDINFO, SYSINFO, JFFS2 CFG, JFFS2 LOG, RUNTIME` (tablica MTD wbudowana
+w U-Boot) — **identyczne nazwy i kolejność**. To silny dowód, że YuanLey używa
+tego samego U-Boota Realtek i tej samej architektury flasha (16 MiB,
+firmware od `0x300000`).
+
+Uwaga: `oeminfo` nie wystąpiło w naszym jądrze (tablica miała 6 pozycji), ale
+może istnieć w samym U-Boot. Do sprawdzenia przez `/proc/mtd`.
+
+### Różnice między „bliźniakami" (potwierdzają, że sam SoC to za mało)
+| Model | RAM | Flash | Magic obrazu |
+|---|---|---|---|
+| Horaco ZX-SWTGW2C8F / Sodola SL-SWTGW3C8F | 128 MiB | 16 MiB | `0x83800000` |
+| Vimin VM-S100-0800MS / Sirivision SR-ST3808F | 512 MiB | 16 MiB | `0x93000000` |
+| **YuanLey YS100-0008MS (nasz)** | **512 MiB** (`mem=512M`) | ? (do sprawdzenia) | **`0x93000000`** |
+
+Nasz egzemplarz pod względem RAM i magic jest bliżej Vimin/Sirivision, a układ
+partycji nazwami odpowiada Horaco/Sodola.
+
+### Godne uwagi poprawki SFP w repo Sodola
+- `mdio-smbus.c`: wydłużony timeout RollBall z 10 do 49 iteracji po 20 ms
+  (moduły SFP 10G-T/RTL8261BE mają 340–360 ms).
+- `sfp.c` + `realtek_main.c`: obsługa „self-managed" modułów SFP
+  (np. QINIYEK BJ-SFP-10G-T), z pominięciem resetu/konfiguracji PHY.
+- diagnostyka RollBall (PMA/PCS/AN/VEND2, model/version) w logach.
+- `rtl826x-firmware` i `kmod-phy-realtek` w profilu.
+
+### Zalecenia instalacyjne z tego repo
+1. Zrobić backup **własnych** partycji: loader, BDINFO, SYSINFO, config,
+   firmware, OEMINFO.
+2. Nie nadpisywać loadera ani partycji tożsamości (BDINFO/SYSINFO/OEMINFO).
+3. Nie wgrywać całego zrzutu flasha z innego urządzenia (MAC, kalibracja,
+   identyfikatory).
+4. Najpierw **RAM-boot initramfs**, potem `sysupgrade`.
+5. Nie używać `-F` (wymuszenie niezgodnego obrazu).

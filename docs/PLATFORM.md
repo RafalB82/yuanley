@@ -85,8 +85,21 @@ Nazwy z `mtd_inodefs` w jądrze: `LOADER`, `BDINFO`, `SYSINFO`,
 | `SYSINFO` | informacje systemowe |
 | `JFFS2 CFG` | konfiguracja (tu `/dev/mtdblock3`) |
 | `JFFS2 LOG` | logi |
-| `RUNTIME` | dane runtime |
+| `RUNTIME` | dane runtime (partycja firmware) |
 | `rootfs` | system plików |
+
+Offsety (z DTS bliźniaczego urządzenia w OpenWrt, do potwierdzenia na naszym
+egzemplarzu przez `cat /proc/mtd`):
+
+```text
+0x000000 LOADER     0xe0000
+0x0e0000 BDINFO     0x10000
+0x0f0000 SYSINFO    0x10000
+0x100000 JFFS2 CFG  0x100000
+0x200000 JFFS2 LOG  0x100000
+0x300000 RUNTIME    0xc00000   (firmware; obraz .bix tu trafia)
+0xf00000 OEMINFO    0x100000   (występuje u bliźniaków; u nas do sprawdzenia)
+```
 
 ## 5. Model ID i tabela płytek
 
