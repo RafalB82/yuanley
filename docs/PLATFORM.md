@@ -5,9 +5,9 @@
 | Element | Wartość | Źródło |
 |---|---|---|
 | Model | YuanLey YS100-0008MS | `get.cgi?cmd=home_login` → `"title":"YS100-0008MS"` |
-| SoC | **Realtek RTL9303-CG** — Layer3 Managed 8×10G switch | `RTL9303` + `GS9303-8` w `board_conf.ko`; 160 Gbps pojemności |
-| CPU | MIPS-34Kc big-endian, do 800 MHz | `mips-linux-gnu-objdump` → `ELF 32-bit MSB, MIPS32 rel2` |
-| RAM | 512 MB | `console=ttyS0,115200 mem=512M` |
+| SoC | **Realtek RTL9303-CG** (rodzina „Longan", `MODEL_NAME_INFO` = `0x93030001`) — Layer3 Managed 8×10G switch | `RTL9303` + `GS9303-8` w `board_conf.ko`; 160 Gbps pojemności |
+| CPU | MIPS **34Kc** (jeden rdzeń, dwa wątki VPE0/VPE1), big-endian, do 800 MHz | `mips-linux-gnu-objdump` → `ELF 32-bit MSB, MIPS32 rel2`; svanheule.net |
+| RAM | 512 MB (kontroler DDR3 obsługuje do 1 GB) | `console=ttyS0,115200 mem=512M` |
 | Flash | SPI NOR (NOR/SFGI3), partycje MTD | `RTK_NORSFG3`, `RTK_SPI_FLASH_MIO` w jądrze |
 | System | Linux **3.18.24** | banner w `bix_payload.bin` @ `0x2a5084` |
 | Toolchain | **Realtek MSDK-4.8.5p1** (build 2536), gcc 4.8.5 | banner jądra |
@@ -143,3 +143,64 @@ python3 tools/pack_bix.py <payload.bin> -o out.bix  # zbuduj obraz
 
 `unpack_bix.py` sprawdza magic, `hdr_crc`, `size` i `payload_crc`, wypakowuje
 payload LZMA oraz — jeśli znajdzie — osadzony initramfs (gzip → cpio).
+
+## 9. Dane referencyjne SoC RTL93xx (uzupełnione 2026-12-08)
+
+Źródło: <https://svanheule.net/switches/rtl93xx> (projekt Linux support for Realtek
+switches). Strona zastrzega, że informacje pochodzą z SDK i testów, więc mogą
+zawierać błędy. Poniżej tylko dane, które zgadzają się z naszym obrazem.
+
+### RTL930x („Longan") — wspólne cechy
+- jeden rdzeń **MIPS 34Kc z dwoma wątkami** (VPE0/VPE1), do **800 MHz**
+- **1,5 MB** bufora pakietów
+- kod nazw „Longan"; RTL931x to „Mango" (dwa rdzenie MIPS 1004Kc/InterAptiv @1 GHz, 2 MB bufora)
+
+### RTL9303
+| Model | MODEL_NAME_INFO | Porty | Przepustowość |
+|---|---|---|---|
+| **9303** | **`0x93030001`** | **8× 10G** | **160 Gb/s** |
+
+Co ciekawe, prefiks `0x93…` w `MODEL_NAME_INFO` RTL930x odpowiada magic
+`0x93000000` naszego obrazu `.bix` — to rodzina RTL930x w nagłówku.
+
+### Mapowanie SerDes RTL9303 (z kodu, wg svanheule)
+| SerDes | Porty przełącznika | MII | Uwaga |
+|---|---|---|---|
+| 0–1 | x | QSGMII? | brak danych |
+| 2 | 0–7 | XSGMII | 10G, m.in. SFP fiber |
+| 3 | 8–15 | XSGMII | |
+| 4 | 16–19 | XSGMII | tylko 4 porty |
+| 5 | 20–23 | XSGMII | tylko 4 porty |
+| 6 | 24 | XSGMII | |
+| 7 | 25 | XSGMII | |
+| 8 | 26 | XSGMII | |
+| 9 | 27 | XSGMII | |
+
+(W naszym jądrze widać sterowniki `rtk.ko`/`rtdrv.ko` oraz tabelę płytek
+`GS9303-8 … RTL9303-8XGE` w `board_conf.ko`.)
+
+### Mapa pamięci (RTL930x)
+| Szyna | Start | Koniec | Funkcja |
+|---|---|---|---|
+| OCP | `0x0000_0000` | `0x0800_0000` | DDR (RAM jądra; u nas `mem=512M`) |
+| OCP | `0x1400_0000` | `0x17ff_ffff` | QSPI NOR memory-mapped |
+| Lexra Peripheral | `0x1800_0000` | `0x1820_0000` | rejestry peryferii SoC |
+| Lexra LX0 | `0x1b00_0000` | `0x1d00_0000` | SwitchCore |
+| OCP | `0x1f00_0000` | `0x1f01_0000` | SRAM |
+| OCP | `0x1fc0_0000` | `0x1fe0_0000` | CPU Boot ROM / ROM |
+
+Jądro linkuje się pod `0x80000000` (MIPS KSEG0), stąd `load_addr=0x80000000`
+i `entry=0x80299090` w nagłówku obrazu.
+
+Wybrane peryferia (przestrzeń `0x1800_0000`): UART0 `+0x2000`, UART1 `+0x2100`,
+kontroler przerwań `+0x3000`, Timer0–5 `+0x3200`, GPIO0 `+0x3300`, SPI0 `+0x1200`.
+
+### Pinout (RTL9301, prawdopodobnie identyczny dla całej rodziny 930x)
+- Konsola: **UART0_TXD = B1, UART0_RXD = B2** (u nas `ttyS0,115200`)
+- QSPI NOR: CS0 = E2, CS1 = E1, SCK = H1, SIO0–3 = G2/G1/F2/F1, RSTN = H2
+- USB: DM = F4, DP = G4
+
+### Clock tree (skrót)
+Ref CLK 25 MHz → OCP PLL (450–900 MHz) → CPU (112,5–900 MHz);
+MEM PLL (500–1200 MHz) → DDR; SWCore PLL (1,2–1,6 GHz) → Lexra (max 200 MHz),
+SPI-NOR/SPI-NAND (max 100 MHz po dzielniku), Switch Core.
