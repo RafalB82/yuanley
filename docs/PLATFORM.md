@@ -134,6 +134,12 @@ kontener jest identyczny. Obraz z **innej rodziny SoC** (Marvell 88E6xxx,
 Broadcom, Realtek RTL83xx) jest bezużyteczny: inny format, inny ABI, inny
 bootloader.
 
+**OpenWrt wspiera ten SoC** (target `realtek`, podtarget `rtl930x`, jądro 6.18)
+i ma już obsługę bliźniaczych urządzeń 8×10G na RTL9303 (m.in. Vimin
+VM-S100-0800MS, Sirivision SR-ST3808F, KeepLiNK KP-9000-8XM) z magic
+`0x93000000`. Szczegóły, układ partycji i procedura dodania własnego profilu:
+[`OPENWRT.md`](OPENWRT.md).
+
 ## 8. Narzędzia
 
 ```bash

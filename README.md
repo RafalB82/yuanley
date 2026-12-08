@@ -8,7 +8,7 @@ klucze/hasła względem żywego urządzenia.
 firmware/20250425/   oryginalne pliki od producenta (.bix, PDF, Update Log)
 analysis/             rozpakowany obraz (payload, initramfs, sqfs, certy)
 analysis/unpacked/    wynik tools/unpack_bix.py (nagłówek + payload + initramfs)
-docs/                 dokumentacja (PLATFORM.md, SECURITY.md, VERIFICATION.md)
+docs/                 dokumentacja (PLATFORM.md, SECURITY.md, VERIFICATION.md, OPENWRT.md)
 tools/                unpack_bix.py, pack_bix.py, verify_keys.py
 ```
 
@@ -38,6 +38,7 @@ python3 tools/pack_bix.py --from-unpacked analysis/unpacked -o moj.bix
 | Społeczność SNMP | Hardkodowana, ale **tylko do zapytań loopback** (`127.0.0.1`) — RMON własny |
 | Klucze SSH/HTTPS | **Generowane per urządzenie** w `/mnt/ssh/` — nie są w obrazie |
 | Podpis kryptograficzny obrazu | **Brak** — walidacja to tylko CRC32 |
+| OpenWrt | **Wspiera ten SoC** (`realtek/rtl930x`); bliźniacze 8×10G RTL9303 już obsługiwane → [`docs/OPENWRT.md`](docs/OPENWRT.md) |
 
 ## Ważna korekta poprzednich ustaleń
 
@@ -59,6 +60,7 @@ z obrazu są „wspólnym kluczem TLS dla wszystkich urządzeń". **To nieprawda
 - [`docs/PLATFORM.md`](docs/PLATFORM.md) — platforma, format obrazu, mapa flasha, budowa systemu
 - [`docs/SECURITY.md`](docs/SECURITY.md) — lista ustaleń bezpieczeństwa (obraz vs. żywe urządzenie)
 - [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — wyniki weryfikacji na 192.168.100.124
+- [`docs/OPENWRT.md`](docs/OPENWRT.md) — wsparcie OpenWrt dla RTL9303 i bliźniaczych urządzeń
 
 ## Uwagi etyczne
 
