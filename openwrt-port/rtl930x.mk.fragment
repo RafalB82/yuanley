@@ -1,0 +1,15 @@
+# Szkic wpisu profilu dla YuanLey YS100-0008MS
+# (do wklejenia w target/linux/realtek/image/rtl930x.mk)
+#
+# NIE jest przetestowany. Numer IMAGE_SIZE i UIMAGE_MAGIC do potwierdzenia
+# na urządzeniu (/proc/mtd, nagłówek obrazu producenta = 0x93000000).
+
+define Device/yuanley_ys100-0008ms
+  SOC := rtl9303
+  UIMAGE_MAGIC := 0x93000000
+  DEVICE_VENDOR := YuanLey
+  DEVICE_MODEL := YS100-0008MS
+  IMAGE_SIZE := 13312k
+  $(Device/kernel-lzma)
+endef
+TARGET_DEVICES += yuanley_ys100-0008ms

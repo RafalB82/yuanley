@@ -8,7 +8,7 @@ klucze/hasła względem żywego urządzenia.
 firmware/20250425/   oryginalne pliki od producenta (.bix, PDF, Update Log)
 analysis/             rozpakowany obraz (payload, initramfs, sqfs, certy)
 analysis/unpacked/    wynik tools/unpack_bix.py (nagłówek + payload + initramfs)
-docs/                 dokumentacja (PLATFORM.md, SECURITY.md, VERIFICATION.md, OPENWRT.md, COMPARISON.md)
+docs/                 dokumentacja (PLATFORM.md, SECURITY.md, VERIFICATION.md, OPENWRT.md, COMPARISON.md, OPENWRT-PR.md)
 tools/                unpack_bix.py, pack_bix.py, verify_keys.py
 ```
 
@@ -62,6 +62,7 @@ z obrazu są „wspólnym kluczem TLS dla wszystkich urządzeń". **To nieprawda
 - [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — wyniki weryfikacji na 192.168.100.124
 - [`docs/OPENWRT.md`](docs/OPENWRT.md) — wsparcie OpenWrt dla RTL9303 i bliźniaczych urządzeń
 - [`docs/COMPARISON.md`](docs/COMPARISON.md) — porównanie firmware YuanLey vs Vimin VM-S100-0800MS
+- [`docs/OPENWRT-PR.md`](docs/OPENWRT-PR.md) — jak zgłosić PR i dodać YuanLey do oficjalnego OpenWrt
 
 ## Uwagi etyczne
 
