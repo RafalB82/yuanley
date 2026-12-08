@@ -1,0 +1,26 @@
+# Duże binaria i obrazy firmware — zostają lokalnie, nie są commitowane
+*.bix
+*.bin
+*.img
+
+# Rozpakowane obrazy i drzewa systemu plików
+analysis/unpacked/
+analysis/rootfs/
+analysis/modroot/
+analysis/initramfs/
+
+# Sekrety / klucze (nie commitować!)
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+
+# pliki tymczasowe z testów
+c2.txt
+cookies.txt
+live_running_config.txt
+
+# oryginalny folder wejściowy (kopia w firmware/) — zostaje lokalnie
+/20250425/

@@ -1,0 +1,10 @@
+Firmware Update – SFP Port Auto-Negotiation Improvements:
+
+Added Auto Mode Option in Interface Settings
+A new "Auto" option is now available in the port configuration interface. By default, this mode is enabled, allowing the SFP ports to automatically negotiate speed based on the connected module.
+
+Manual Speed Configuration for Non-Optical Modules
+For devices such as ONU sticks (SFP ONUs), DAC cables, and other non-optical modules, users can now manually set and save a fixed port speed to ensure stable operation.
+
+Enhanced Compatibility with Third-Party SFP Modules
+Improved compatibility with optical modules from major vendors, including Huawei, ZTE, and Alcatel-Lucent.
