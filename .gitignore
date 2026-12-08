@@ -24,3 +24,6 @@ live_running_config.txt
 
 # oryginalny folder wejściowy (kopia w firmware/) — zostaje lokalnie
 /20250425/
+
+# drzewo OpenWrt (klon roboczy, budowane lokalnie)
+/openwrt/
