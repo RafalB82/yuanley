@@ -219,7 +219,16 @@ Wybrane peryferia (przestrzeń `0x1800_0000`): UART0 `+0x2000`, UART1 `+0x2100`,
 kontroler przerwań `+0x3000`, Timer0–5 `+0x3200`, GPIO0 `+0x3300`, SPI0 `+0x1200`.
 
 ### Pinout (RTL9301, prawdopodobnie identyczny dla całej rodziny 930x)
-- Konsola: **UART0_TXD = B1, UART0_RXD = B2** (u nas `ttyS0,115200`)
+- Konsola: **złącze RJ45 opisane „Console"** (potwierdzone na obudowie),
+  wewnętrznie **UART0**, `115200 8N1`, `/dev/ttyS0`
+  - Piny SoC: **UART0_TXD = B1, UART0_RXD = B2** (RTS = C3, CTS = D4)
+  - Typowy pinout RJ45 konsoli (styl Cisco, **do weryfikacji miernikiem**):
+    `3 = TX`, `6 = RX`, `4/5 = GND`, `1 = RTS`, `2 = DTR`, `7 = DSR`, `8 = CTS`
+  - Uwaga: trzeba ustalić, czy na RJ45 jest **TTL 3,3 V**, czy **RS-232**
+    (wtedy potrzebny konwerter USB–RS232) — to zależy od obecności transceivera
+    na PCB i nie wynika z firmware.
+  - `inittab` uruchamia shell na `ttyS0` (`ttyS0::respawn:/bin/sh`) → po podłączeniu
+    konsoli dostajemy shell roota bez logowania.
 - QSPI NOR: CS0 = E2, CS1 = E1, SCK = H1, SIO0–3 = G2/G1/F2/F1, RSTN = H2
 - USB: DM = F4, DP = G4
 
