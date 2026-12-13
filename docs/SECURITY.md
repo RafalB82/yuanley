@@ -1,5 +1,7 @@
 # Ustalenia bezpieczeństwa
 
+[Polski](SECURITY.md) · [English](SECURITY.en.md)
+
 Wszystko poniżej zweryfikowane na żywym urządzeniu 192.168.100.124
 (firmware 3.5.0.10, data 2025-04-22 12:02:58) i w obrazie
 `vmlinux-yuanley-ST3808F-250422EN.bix` (Realtek RTL9303, MIPS BE, Linux 3.18.24).

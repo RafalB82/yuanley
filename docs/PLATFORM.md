@@ -1,5 +1,7 @@
 # Platforma i format obrazu firmware
 
+[Polski](PLATFORM.md) · [English](PLATFORM.en.md)
+
 ## 1. Identyfikacja sprzętu
 
 | Element | Wartość | Źródło |

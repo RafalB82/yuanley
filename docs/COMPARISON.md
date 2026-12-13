@@ -1,5 +1,7 @@
 # Porównanie firmware: YuanLey YS100-0008MS vs Vimin VM-S100-0800MS
 
+[Polski](COMPARISON.md) · [English](COMPARISON.en.md)
+
 Pliki (lokalnie, nie commitowane — `*.bix` w `.gitignore`):
 
 ```

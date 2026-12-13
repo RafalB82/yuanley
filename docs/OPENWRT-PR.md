@@ -1,5 +1,7 @@
 # Dodanie YuanLey YS100-0008MS do oficjalnego OpenWrt (PR)
 
+[Polski](OPENWRT-PR.md) · [English](OPENWRT-PR.en.md)
+
 **Tak, to możliwe.** SoC (RTL9303) i rodzinny port (`realtek/rtl930x`) są już
 wspierane, a bliźniacze urządzenie (Vimin VM-S100-0800MS) jest w oficjalnej
 liście. Brakuje tylko wpisu dla YuanLey.

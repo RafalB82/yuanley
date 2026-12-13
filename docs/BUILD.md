@@ -1,5 +1,7 @@
 # Budowanie obrazu OpenWrt dla YuanLey YS100-0008MS
 
+[Polski](BUILD.md) · [English](BUILD.en.md)
+
 ## Środowisko
 
 - Host: zimaboard (Debian, x86_64, 4 rdzenie, 7,5 GB RAM)

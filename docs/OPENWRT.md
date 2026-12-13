@@ -1,5 +1,7 @@
 # OpenWrt a YuanLey YS100-0008MS (RTL9303)
 
+[Polski](OPENWRT.md) · [English](OPENWRT.en.md)
+
 Wniosek: **OpenWrt wspiera ten SoC**, a urządzenia o praktycznie identycznej
 konstrukcji są już obsługiwane. Nasz model nie ma własnego profilu, ale dodanie
 go to głównie nowy DTS + wpis w profilu.

@@ -1,5 +1,7 @@
 # YuanLey YS100-0008MS — analiza firmware `vmlinux-yuanley-ST3808F-250422EN.bix`
 
+[Polski](README.md) · [English](README.en.md)
+
 Repozytorium zawiera firmware, kompletnie rozpakowany obraz systemu, narzędzia
 do rozpakowywania/pakowania obrazu oraz skrypt weryfikujący hardkodowane
 klucze/hasła względem żywego urządzenia.

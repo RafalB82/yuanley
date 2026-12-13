@@ -1,5 +1,7 @@
 # Weryfikacja hardkodowanych kluczy na żywym urządzeniu
 
+[Polski](VERIFICATION.md) · [English](VERIFICATION.en.md)
+
 Cel: `192.168.100.124` (YuanLey YS100-0008MS).
 Narzędzie: `python3 tools/verify_keys.py`
 
