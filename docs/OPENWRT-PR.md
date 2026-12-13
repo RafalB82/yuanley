@@ -1,53 +1,53 @@
-# Dodanie YuanLey YS100-0008MS do oficjalnego OpenWrt (PR)
+# Adding YuanLey YS100-0008MS to official OpenWrt (PR)
 
-[Polski](OPENWRT-PR.md) · [English](OPENWRT-PR.en.md)
+[Polski](OPENWRT-PR.pl.md) · [English](OPENWRT-PR.md)
 
-**Tak, to możliwe.** SoC (RTL9303) i rodzinny port (`realtek/rtl930x`) są już
-wspierane, a bliźniacze urządzenie (Vimin VM-S100-0800MS) jest w oficjalnej
-liście. Brakuje tylko wpisu dla YuanLey.
+**Yes, it is possible.** The SoC (RTL9303) and the family port (`realtek/rtl930x`)
+are already supported, and a twin device (Vimin VM-S100-0800MS) is on the
+official list. Only the YuanLey entry is missing.
 
-Źródła: <https://openwrt.org/submitting-patches>,
+Sources: <https://openwrt.org/submitting-patches>,
 `.github/pull_request_template`, `.github/formalities.json`,
 `target/linux/realtek/image/rtl930x.mk`, commit `realtek: add support for
 Horaco ZX510S-7T1XS` (PR #26090).
 
 ---
 
-## 1. Gdzie wysłać
+## 1. Where to send it
 
-- **GitHub pull request** na `openwrt/openwrt` (tak robiono z Horaco/Zyxel/TP-Link), albo
-- list mailowy `openwrt-devel@lists.openwrt.org` (`git send-email`).
+- **GitHub pull request** to `openwrt/openwrt` (as done for Horaco/Zyxel/TP-Link), or
+- the mailing list `openwrt-devel@lists.openwrt.org` (`git send-email`).
 
-Patche do rdzenia i dodające obsługę nowych urządzeń idą do głównego repo.
+Core patches and patches adding new devices go to the main repository.
 
-## 2. Wymagania formalne (DCO + styl)
+## 2. Formal requirements (DCO + style)
 
-Z `formalities.json` i wiki:
+From `formalities.json` and the wiki:
 
-- **`Signed-off-by:` obowiązkowe** (`git commit -s`), imię i e-mail muszą być
-  prawdziwe i zgodne z autorem commita.
-- osobny branch dla każdego PR (GitHub robi to sam).
-- brak commitów scalających, brak adresów `noreply`.
-- **subject** w trybie rozkazującym, z prefiksem architektury, bez kropki na końcu:
-  - dobre: `realtek: add support for YuanLey YS100-0008MS`
-  - limit: „miękko" 60, „twardo" 80 znaków (wiki: docelowo < 50).
-- **body**: akapit po pustej linii, każde wiersz < 75 znaków (formalities: max 100).
-- „release notes" wymagane (formalities `require_release_notes`).
-- Jeden commit = jedna logiczna zmiana (dodanie urządzenia = DTS + wpis w `rtl930x.mk`).
+- **`Signed-off-by:` is mandatory** (`git commit -s`); the name and e-mail must
+  be real and match the commit author.
+- a separate branch for each PR (GitHub does this automatically).
+- no merge commits, no `noreply` addresses.
+- **subject** in imperative mood, with an architecture prefix, no trailing period:
+  - good: `realtek: add support for YuanLey YS100-0008MS`
+  - limit: "soft" 60, "hard" 80 characters (wiki: aim for < 50).
+- **body**: a paragraph after a blank line, each line < 75 characters (formalities: max 100).
+- "release notes" required (formalities `require_release_notes`).
+- One commit = one logical change (adding a device = DTS + entry in `rtl930x.mk`).
 
-## 3. Checklista DTS (z wiki)
+## 3. DTS checklist (from the wiki)
 
-- [ ] licencja: `// SPDX-License-Identifier: GPL-2.0-or-later`
-- [ ] brak `default-state = "off"` w węzłach LED
-- [ ] partycja firmware ma `compatible = "openwrt,uimage", "denx,uimage";`
-      i `openwrt,ih-magic = <0x93000000>;`
-- [ ] LED systemowe w `diag.sh` (jeśli możliwe)
-- [ ] generyczne nazwy węzłów (funkcja, nie model)
-- [ ] brak `device_type` poza `memory` i `cpu`
+- [ ] license: `// SPDX-License-Identifier: GPL-2.0-or-later`
+- [ ] no `default-state = "off"` in LED nodes
+- [ ] firmware partition has `compatible = "openwrt,uimage", "denx,uimage";`
+      and `openwrt,ih-magic = <0x93000000>;`
+- [ ] system LED in `diag.sh` (if possible)
+- [ ] generic node names (function, not model)
+- [ ] no `device_type` other than `memory` and `cpu`
 
-## 4. Co musi zawierać commit dodający urządzenie
+## 4. What the device-adding commit must contain
 
-Według realnych commitów (np. Horaco):
+Following real commits (e.g. Horaco):
 
 ```
 realtek: add support for YuanLey YS100-0008MS
@@ -61,72 +61,73 @@ Hardware
  * RAM: 512 MiB DDR3
  * Flash: 16 MiB SPI NOR
  * Ethernet: 8x 10G SFP+
- * ... (LED, przycisk reset, konsola, zasilanie)
+ * ... (LEDs, reset button, console, power)
 
 MAC address
 -----------
-Jedna MAC w środowisku U-Boot (ethaddr), odczyt przez nvmem.
+One MAC in the U-Boot environment (ethaddr), read via nvmem.
 
 Installation
 ------------
-Metoda 1 (Web UI producenta, bez konsoli):
-1. Zaloguj się do 192.168.100.1 (admin/admin).
-2. Zrób backup firmware.
-3. Wgraj factory image przez Management -> Firmware -> Manual Upgrade.
-4. Po restarcie uruchom sysupgrade.
+Method 1 (vendor Web UI, no console):
+1. Log in to 192.168.100.1 (admin/admin).
+2. Back up the firmware.
+3. Upload the factory image via Management -> Firmware -> Manual Upgrade.
+4. After reboot, run sysupgrade.
 
-Metoda 2 (konsola szeregowa 115200 8N1):
-1. Zatrzymaj autoboot, ustaw sieć: `rtk network on`
+Method 2 (serial console 115200 8N1):
+1. Stop autoboot, set up the network: `rtk network on`
 2. `tftpboot 0x84f00000 <initramfs>`
 3. `bootm 0x84f00000`
 4. `sysupgrade -n <sysupgrade.bin>`
 
 Return to stock
 ---------------
-`sysupgrade -F -n <stock.bin>` (najpierw sprawdzić magic 0x93000000).
+`sysupgrade -F -n <stock.bin>` (check the magic 0x93000000 first).
 
 Tested on N devices:
- - wszystkie porty SFP+, LED, reset, konsola, overlay persistence,
-   LuCI i sysupgrade
+ - all SFP+ ports, LEDs, reset, console, overlay persistence,
+   LuCI and sysupgrade
 
-Signed-off-by: Imię Nazwisko <email>
+Signed-off-by: First Last <email>
 ```
 
-**Wymagane sekcje:** opis sprzętu, MAC, **instalacja**, **powrót do stocka**,
-lista przetestowanych funkcji. Uwaga: bez przetestowanego urządzenia PR
-w praktyce nie zostanie przyjęty.
+**Required sections:** hardware description, MAC, **installation**, **return to
+stock**, list of tested features. Note: without a tested device, the PR will in
+practice not be accepted.
 
-## 5. Warunki, które musimy spełnić dla YuanLey
+## 5. What we must do for YuanLey
 
-Mamy fizyczny egzemplarz (192.168.100.124, login `admin`), więc testy są możliwe:
+We have a physical unit (192.168.100.124, login `admin`), so testing is possible:
 
-1. **Zweryfikować sprzęt** na żywym urządzeniu:
-   `cat /proc/mtd`, `printenv` (U-Boot), GPIO LED/reset, mapowanie SFP+.
-2. **Przygotować DTS** (szkic: `openwrt-port/rtl9303_yuanley_ys100-0008ms.dts`,
-   bazuje na Vimin).
-3. **Dodać profil** w `rtl930x.mk` (szkic: `openwrt-port/rtl930x.mk.fragment`).
-4. **Zbudować** obraz (potrzebne środowisko build OpenWrt, np. `ubuntu-vm`).
-5. **Przetestować**: najpierw RAM-boot initramfs przez konsolę/U-Boota,
-   potem trwały `sysupgrade`.
-6. **Backup** wszystkich partycji stocka i udokumentowany powrót.
-7. Napisać commit `-s` i otworzyć PR; oznaczyć maintainerów realtek
+1. **Verify the hardware** on the live device:
+   `cat /proc/mtd`, `printenv` (U-Boot), LED/reset GPIO, SFP+ mapping.
+2. **Prepare the DTS** (draft: `openwrt-port/rtl9303_yuanley_ys100-0008ms.dts`,
+   based on Vimin).
+3. **Add the profile** in `rtl930x.mk` (draft: `openwrt-port/rtl930x.mk.fragment`).
+4. **Build** the image (an OpenWrt build environment is needed, e.g. `ubuntu-vm`).
+5. **Test**: RAM-boot initramfs via console/U-Boot first, then a permanent
+   `sysupgrade`.
+6. **Back up** all stock partitions and document the return path.
+7. Write a `-s` commit and open the PR; tag the realtek maintainers
    (Jonas Jelonek, Markus Stockhausen).
-8. (Zalecane) dodać stronę urządzenia w wiki OpenWrt (Table of Hardware).
+8. (Recommended) add a device page to the OpenWrt wiki (Table of Hardware).
 
-## 6. Ryzyko
+## 6. Risk
 
-Wgrywanie obcego obrazu bez konsoli szeregowej i backupu grozi „brick". Zawsze:
-backup → RAM-boot → test → dopiero zapis. Nie używać `sysupgrade -F`.
+Flashing a foreign image without a serial console and a backup risks "bricking".
+Always: backup → RAM-boot → test → only then write. Do not use `sysupgrade -F`.
 
-## 7. Alternatywa minimalna
+## 7. Minimal alternative
 
-Skoro sprzęt jest identyczny z Vimin, można zamiast nowego DTS zgłosić YuanLey
-jako wariant urządzenia Vimin (`DEVICE_ALT0_VENDOR/MODEL`). To mniejszy patch,
-ale maintainerzy często wolą osobny DTS/profil dla innej marki.
+Since the hardware is identical to Vimin, instead of a new DTS one could submit
+YuanLey as a device variant of Vimin (`DEVICE_ALT0_VENDOR/MODEL`). That is a
+smaller patch, but maintainers often prefer a separate DTS/profile for another
+brand.
 
-## 8. Pliki lokalne
+## 8. Local files
 
 ```
-openwrt-port/rtl9303_yuanley_ys100-0008ms.dts   szkic DTS (nieprzetestowany)
-openwrt-port/rtl930x.mk.fragment                szkic wpisu profilu
+openwrt-port/rtl9303_yuanley_ys100-0008ms.dts   DTS draft (untested)
+openwrt-port/rtl930x.mk.fragment                profile entry draft
 ```

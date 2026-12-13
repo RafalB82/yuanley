@@ -1,75 +1,76 @@
-# YuanLey YS100-0008MS — analiza firmware `vmlinux-yuanley-ST3808F-250422EN.bix`
+# YuanLey YS100-0008MS — firmware analysis of `vmlinux-yuanley-ST3808F-250422EN.bix`
 
-[Polski](README.md) · [English](README.en.md)
+[Polski](README.pl.md) · [English](README.md)
 
-Repozytorium zawiera firmware, kompletnie rozpakowany obraz systemu, narzędzia
-do rozpakowywania/pakowania obrazu oraz skrypt weryfikujący hardkodowane
-klucze/hasła względem żywego urządzenia.
+This repository contains the firmware, a fully unpacked system image, tools
+for unpacking/packing the image, and a script that verifies hard-coded
+keys/passwords against the live device.
 
 ```
-firmware/20250425/   oryginalne pliki od producenta (.bix, PDF, Update Log)
-analysis/             rozpakowany obraz (payload, initramfs, sqfs, certy)
-analysis/unpacked/    wynik tools/unpack_bix.py (nagłówek + payload + initramfs)
-docs/                 dokumentacja (PLATFORM.md, SECURITY.md, VERIFICATION.md, OPENWRT.md, COMPARISON.md, OPENWRT-PR.md, BUILD.md)
-tools/                unpack_bix.py, pack_bix.py, verify_keys.py
+firmware/20250425/   original vendor files (.bix, PDF, Update Log)
+analysis/            unpacked image (payload, initramfs, sqfs, certificates)
+analysis/unpacked/   output of tools/unpack_bix.py (header + payload + initramfs)
+docs/                documentation (PLATFORM.md, SECURITY.md, VERIFICATION.md, OPENWRT.md, COMPARISON.md, OPENWRT-PR.md, BUILD.md)
+tools/               unpack_bix.py, pack_bix.py, verify_keys.py
 ```
 
-## Szybki start
+## Quick start
 
 ```bash
-# 1. rozpakuj obraz i zweryfikuj sumy kontrolne
+# 1. unpack the image and verify checksums
 python3 tools/unpack_bix.py firmware/20250425/vmlinux-yuanley-ST3808F-250422EN.bix analysis/unpacked
 
-# 2. sprawdź hardkodowane klucze względem żywego switcha
-python3 tools/verify_keys.py          # domyślnie 192.168.100.124
+# 2. check hard-coded keys against the live switch
+python3 tools/verify_keys.py          # defaults to 192.168.100.124
 
-# 3. zbuduj własny obraz .bix
-python3 tools/pack_bix.py --from-unpacked analysis/unpacked -o moj.bix
+# 3. build your own .bix image
+python3 tools/pack_bix.py --from-unpacked analysis/unpacked -o my.bix
 ```
 
-## Krótkie podsumowanie
+## Short summary
 
-| Kwestia | Odpowiedź |
+| Topic | Answer |
 |---|---|
-| Platforma | **Realtek RTL9303-CG** (8×10G L3 managed switch), MIPS-34Kc big-endian 800 MHz, RAM 512 MB, SPI NOR |
+| Platform | **Realtek RTL9303-CG** (8×10G L3 managed switch), MIPS-34Kc big-endian 800 MHz, 512 MB RAM, SPI NOR |
 | System | Linux **3.18.24**, Realtek **MSDK-4.8.5p1** (build 2536), uClibc 0.9.33, SquashFS + JFFS2 |
-| Format obrazu | 64 B nagłówek (styl uImage, magic `0x93000000`) + ładunek LZMA |
-| Kontroler | Web: Boa 0.94 („Hydra/0.1.8”), CLI: przełącznikowy tryb `Switch#`/`Switch>` |
-| Domyślne hasła | **`admin`/`admin`** (pełne uprawnienia) i **`user`/`user`** (ograniczone) — **potwierdzone na żywym urządzeniu** |
-| Hashowanie haseł | **MD5 bez soli** (`md5("admin")` = `21232f297a57a5a743894a0e4a801fc3`) |
-| Społeczność SNMP | Hardkodowana, ale **tylko do zapytań loopback** (`127.0.0.1`) — RMON własny |
-| Klucze SSH/HTTPS | **Generowane per urządzenie** w `/mnt/ssh/` — nie są w obrazie |
-| Podpis kryptograficzny obrazu | **Brak** — walidacja to tylko CRC32 |
-| OpenWrt | **Wspiera ten SoC** (`realtek/rtl930x`); bliźniacze 8×10G RTL9303 już obsługiwane → [`docs/OPENWRT.md`](docs/OPENWRT.md) |
+| Image format | 64 B header (uImage style, magic `0x93000000`) + LZMA payload |
+| Management | Web: Boa 0.94 ("Hydra/0.1.8"), CLI: switch modes `Switch#`/`Switch>` |
+| Default passwords | **`admin`/`admin`** (full privileges) and **`user`/`user`** (restricted) — **confirmed on the live device** |
+| Password hashing | **Unsalted MD5** (`md5("admin")` = `21232f297a57a5a743894a0e4a801fc3`) |
+| SNMP community | Hard-coded, but **only for loopback queries** (`127.0.0.1`) — its own RMON |
+| SSH/HTTPS keys | **Generated per device** in `/mnt/ssh/` — not present in the image |
+| Image cryptographic signature | **None** — validation is CRC32 only |
+| OpenWrt | **Supports this SoC** (`realtek/rtl930x`); twin 8×10G RTL9303 devices already supported → [`docs/OPENWRT.md`](docs/OPENWRT.md) |
 
-## Ważna korekta poprzednich ustaleń
+## Important correction of earlier findings
 
-Wczesniejsza analiza sugerowała, że `/etc/ssl_key.pem` i `/etc/ssl_cert.pem`
-z obrazu są „wspólnym kluczem TLS dla wszystkich urządzeń". **To nieprawda.**
+An earlier analysis suggested that `/etc/ssl_key.pem` and `/etc/ssl_cert.pem`
+from the image are a "shared TLS key for all devices". **That is not true.**
 
-- Serwer web używa `/mnt/ssh/ssl_cert.pem` + `/mnt/ssh/ssl_key.pem` (potwierdzone
-  w `bin/boa`).
-- Pliki `/etc/ssl_*.pem` w obrazie **nie są używane** przez żaden binarny
-  (przeszukanie wszystkich bibliotek i binariów: zero odwołań).
-- Żywy switch prezentuje certyfikat o odcinku palca
-  `B4:11:07:EA:…` (self-signed, CN=„My Name", ważny od 2024-11-22),
-  a obraz zawiera zupełnie inny (`45:B6:26:2D:…`, ważny od 2025-04-22).
-  Oba są generowane poleceniami `openssl req -new -x509 -sha256 -days 365 -nodes`
-  i `openssl genrsa -out … 1024` — czyli **per urządzenie**, nie współdzielone.
+- The web server uses `/mnt/ssh/ssl_cert.pem` + `/mnt/ssh/ssl_key.pem`
+  (confirmed in `bin/boa`).
+- The `/etc/ssl_*.pem` files in the image are **not used** by any binary
+  (search across all libraries and binaries: zero references).
+- The live switch presents a certificate with fingerprint
+  `B4:11:07:EA:…` (self-signed, CN="My Name", valid from 2024-11-22),
+  while the image contains a completely different one (`45:B6:26:2D:…`,
+  valid from 2025-04-22). Both are generated with
+  `openssl req -new -x509 -sha256 -days 365 -nodes` and
+  `openssl genrsa -out … 1024` — i.e. **per device**, not shared.
 
-## Dokumentacja
+## Documentation
 
-- [`docs/PLATFORM.md`](docs/PLATFORM.md) — platforma, format obrazu, mapa flasha, budowa systemu
-- [`docs/SECURITY.md`](docs/SECURITY.md) — lista ustaleń bezpieczeństwa (obraz vs. żywe urządzenie)
-- [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — wyniki weryfikacji na 192.168.100.124
-- [`docs/OPENWRT.md`](docs/OPENWRT.md) — wsparcie OpenWrt dla RTL9303 i bliźniaczych urządzeń
-- [`docs/COMPARISON.md`](docs/COMPARISON.md) — porównanie firmware YuanLey vs Vimin VM-S100-0800MS
-- [`docs/OPENWRT-PR.md`](docs/OPENWRT-PR.md) — jak zgłosić PR i dodać YuanLey do oficjalnego OpenWrt
-- [`docs/BUILD.md`](docs/BUILD.md) — budowanie obrazu OpenWrt dla YS100-0008MS (wyniki)
+- [`docs/PLATFORM.md`](docs/PLATFORM.md) — platform, image format, flash map, system structure
+- [`docs/SECURITY.md`](docs/SECURITY.md) — list of security findings (image vs. live device)
+- [`docs/VERIFICATION.md`](docs/VERIFICATION.md) — verification results on 192.168.100.124
+- [`docs/OPENWRT.md`](docs/OPENWRT.md) — OpenWrt support for RTL9303 and twin devices
+- [`docs/COMPARISON.md`](docs/COMPARISON.md) — YuanLey vs Vimin VM-S100-0800MS firmware comparison
+- [`docs/OPENWRT-PR.md`](docs/OPENWRT-PR.md) — how to submit a PR and add YuanLey to official OpenWrt
+- [`docs/BUILD.md`](docs/BUILD.md) — building the OpenWrt image for YS100-0008MS (results)
 
-## Uwagi etyczne
+## Ethical notes
 
-Weryfikacja wykonywana jest wyłącznie na urządzeniu w sieci LAN właściciela
-(192.168.100.124) i ogranicza się do odczytu stanu oraz operacji odwracalnych
-(`configure` → `snmp` / `ip https`). Zmiany konfiguracji zostały cofnięte —
-patrz `docs/VERIFICATION.md`.
+Verification is performed only on a device on the owner's LAN
+(192.168.100.124) and is limited to reading state and reversible operations
+(`configure` → `snmp` / `ip https`). Configuration changes were reverted —
+see `docs/VERIFICATION.md`.
